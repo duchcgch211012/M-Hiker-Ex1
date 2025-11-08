@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">lab1</string>
+    <string name="app_title_calculator">Calculator</string>
+    <string name="enter_number_a">Enter number A</string>
+    <string name="enter_number_b">Enter number B</string>
+
+    <string name="result_label_formatted">Result: %1$s</string>
+
+    <string name="error_empty_input">Please enter both numbers</string>
+    <string name="error_division_by_zero">Cannot be divided by 0</string>
+    <string name="error_invalid_number">Please enter numbers only</string>
+
+</resources>
