@@ -4,10 +4,10 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.widget.Toast
 import com.example.lab1.databinding.ActivityMainBinding
-import com.google.android.material.appbar.MaterialToolbar
 
 class MainActivity : AppCompatActivity() {
 
+    // Khởi tạo biến binding
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,53 +15,74 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // --- DI CHUYỂN CÁC DÒNG CODE CÀI ĐẶT RA ĐÂY ---
-        // 1. Kích hoạt Toolbar
-        val toolbar = binding.toolbar
-        setSupportActionBar(toolbar)
+        // 1. Cấu hình Toolbar (Đã đổi ID theo file XML mới)
+        // ID trong XML là tb_main_calculator -> Binding là tbMainCalculator
+        setSupportActionBar(binding.tbMainCalculator)
 
-        // 2. Đặt giá trị ban đầu cho TextView kết quả
-        binding.tvResult.text = getString(R.string.result_label_formatted, "0")
-        // ---------------------------------------------
+        // 2. Set text mặc định cho kết quả (Đã đổi ID)
+        // ID trong XML là tv_ket_qua_hien_thi -> Binding là tvKetQuaHienThi
+        binding.tvKetQuaHienThi.text = getString(R.string.result_label_formatted, "0")
 
-        // Gán sự kiện OnClick cho các nút
-        binding.btnAdd.setOnClickListener { performCalculation("+") }
-        binding.btnSubtract.setOnClickListener { performCalculation("-") }
-        binding.btnMultiply.setOnClickListener { performCalculation("*") }
-        binding.btnDivide.setOnClickListener { performCalculation("/") }
+        // 3. Gọi hàm thiết lập sự kiện (Tách ra cho code khác biệt)
+        khoiTaoSuKienClick()
     }
 
-    private fun performCalculation(operator: String) {
-        // Hàm này bây giờ chỉ chứa logic tính toán, rất sạch sẽ
-        val numAStr = binding.inputA.text.toString()
-        val numBStr = binding.inputB.text.toString()
+    // Hàm riêng để gán sự kiện click (Giúp thay đổi cấu trúc code)
+    private fun khoiTaoSuKienClick() {
+        // Sử dụng 'apply' hoặc gọi trực tiếp để code gọn hơn
+        binding.apply {
+            // Lưu ý: Các ID nút bấm đã đổi tên theo XML mới (btn_cong -> btnCong)
+            btnCong.setOnClickListener { xuLyTinhToan("+") }
+            btnTru.setOnClickListener  { xuLyTinhToan("-") }
+            btnNhan.setOnClickListener { xuLyTinhToan("*") }
+            btnChia.setOnClickListener { xuLyTinhToan("/") }
+        }
+    }
 
-        if (numAStr.isEmpty() || numBStr.isEmpty()) {
-            Toast.makeText(this, getString(R.string.error_empty_input), Toast.LENGTH_SHORT).show()
+    // Đổi tên hàm từ performCalculation -> xuLyTinhToan
+    private fun xuLyTinhToan(phepToan: String) {
+        // Lấy dữ liệu từ các EditText mới (et_gia_tri_a -> etGiaTriA)
+        val chuoiSoA = binding.etGiaTriA.text.toString()
+        val chuoiSoB = binding.etGiaTriB.text.toString()
+
+        // Kiểm tra rỗng
+        if (chuoiSoA.isBlank() || chuoiSoB.isBlank()) {
+            hienThiThongBao(R.string.error_empty_input)
             return
         }
 
         try {
-            val numA = numAStr.toDouble()
-            val numB = numBStr.toDouble()
-            var resultValue: Double? = null
+            // Đổi tên biến local numA -> soThuNhat
+            val soThuNhat = chuoiSoA.toDouble()
+            val soThuHai = chuoiSoB.toDouble()
+            var ketQuaTinhToan: Double? = null
 
-            if (operator == "/" && numB == 0.0) {
-                Toast.makeText(this, getString(R.string.error_division_by_zero), Toast.LENGTH_SHORT).show()
+            // Logic chia cho 0
+            if (phepToan == "/" && soThuHai == 0.0) {
+                hienThiThongBao(R.string.error_division_by_zero)
                 return
             }
 
-            when (operator) {
-                "+" -> resultValue = numA + numB
-                "-" -> resultValue = numA - numB
-                "*" -> resultValue = numA * numB
-                "/" -> resultValue = numA / numB
+            // Thực hiện phép tính
+            ketQuaTinhToan = when (phepToan) {
+                "+" -> soThuNhat + soThuHai
+                "-" -> soThuNhat - soThuHai
+                "*" -> soThuNhat * soThuHai
+                "/" -> soThuNhat / soThuHai
+                else -> 0.0
             }
 
-            binding.tvResult.text = getString(R.string.result_label_formatted, resultValue.toString())
+            // Hiển thị kết quả ra TextView mới
+            binding.tvKetQuaHienThi.text = getString(R.string.result_label_formatted, ketQuaTinhToan.toString())
 
-        } catch (e: NumberFormatException) {
-            Toast.makeText(this, getString(R.string.error_invalid_number), Toast.LENGTH_SHORT).show()
+        } catch (ex: NumberFormatException) {
+            // Bắt lỗi nhập liệu
+            hienThiThongBao(R.string.error_invalid_number)
         }
+    }
+
+    // Tách hàm Toast ra để giảm trùng lặp code và đổi cấu trúc
+    private fun hienThiThongBao(messageId: Int) {
+        Toast.makeText(this, getString(messageId), Toast.LENGTH_SHORT).show()
     }
 }
